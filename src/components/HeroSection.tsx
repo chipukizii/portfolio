@@ -5,6 +5,7 @@ import { SoftwareEngineeringSkeleton } from './SoftwareEngineeringSkeleton';
 
 const BADGE_1 = 'Open to Backend & Full-Stack Roles';
 const BADGE_2 = 'Remote & Onsite';
+const ROLE_TITLE = 'SOFTWARE ENGINEER';
 
 function playKeystrokeSound(ctx: AudioContext | null) {
   if (!ctx || ctx.state !== 'running') return;
@@ -59,7 +60,8 @@ export function HeroSection() {
   const [copied, setCopied] = useState(false);
   const [badge1Text, setBadge1Text] = useState('');
   const [badge2Text, setBadge2Text] = useState('');
-  const [typingStage, setTypingStage] = useState<'badge1' | 'badge2' | 'done'>('badge1');
+  const [roleText, setRoleText] = useState('');
+  const [typingStage, setTypingStage] = useState<'badge1' | 'badge2' | 'role' | 'done'>('badge1');
   const [runId, setRunId] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
@@ -95,14 +97,16 @@ export function HeroSection() {
     };
   }, [ensureAudioContext]);
 
-  // Letter-by-letter typing effect with keyboard sound for the two status badges only
+  // Letter-by-letter typing effect with keyboard sound for the status badges and SOFTWARE ENGINEER label
   useEffect(() => {
     setBadge1Text('');
     setBadge2Text('');
+    setRoleText('');
     setTypingStage('badge1');
 
     let i1 = 0;
     let i2 = 0;
+    let i3 = 0;
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
 
@@ -124,6 +128,14 @@ export function HeroSection() {
           playKeystrokeSound(audioCtxRef.current);
         }
         timer = setTimeout(typeNext, 50);
+      } else if (i3 < ROLE_TITLE.length) {
+        if (i3 === 0) setTypingStage('role');
+        i3 += 1;
+        setRoleText(ROLE_TITLE.slice(0, i3));
+        if (ROLE_TITLE[i3 - 1] !== ' ') {
+          playKeystrokeSound(audioCtxRef.current);
+        }
+        timer = setTimeout(typeNext, 55);
       } else {
         setTypingStage('done');
       }
@@ -166,22 +178,33 @@ export function HeroSection() {
             transition={{ duration: 0.5 }}
             onClick={handleReplayBadges}
             title="Click to replay typing animation with keyboard sound"
-            className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-6 cursor-pointer select-none"
+            className="flex flex-col items-center lg:items-start gap-3 mb-6 cursor-pointer select-none"
           >
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 rounded-full border border-emerald-500/25 font-mono min-h-[30px]">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span>
-                {badge1Text}
-                {typingStage === 'badge1' && (
-                  <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-emerald-500 animate-pulse" />
-                )}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 rounded-full border border-emerald-500/25 font-mono min-h-[30px]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <span>
+                  {badge1Text}
+                  {typingStage === 'badge1' && (
+                    <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-emerald-500 animate-pulse" />
+                  )}
+                </span>
               </span>
-            </span>
-            {(badge2Text.length > 0 || typingStage === 'badge2') && (
-              <span className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold tracking-wider text-amber-600 dark:text-amber-500 uppercase bg-amber-500/10 rounded-full border border-amber-500/20 font-mono min-h-[30px]">
-                {badge2Text}
-                {typingStage === 'badge2' && (
-                  <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-amber-500 animate-pulse" />
+              {(badge2Text.length > 0 || typingStage === 'badge2') && (
+                <span className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold tracking-wider text-amber-600 dark:text-amber-500 uppercase bg-amber-500/10 rounded-full border border-amber-500/20 font-mono min-h-[30px]">
+                  {badge2Text}
+                  {typingStage === 'badge2' && (
+                    <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-amber-500 animate-pulse" />
+                  )}
+                </span>
+              )}
+            </div>
+
+            {(roleText.length > 0 || typingStage === 'role') && (
+              <span className="inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-zinc-700 dark:text-zinc-200 uppercase bg-zinc-200/70 dark:bg-zinc-800/80 rounded-full border border-zinc-300/80 dark:border-zinc-700 font-mono min-h-[28px]">
+                {roleText}
+                {typingStage === 'role' && (
+                  <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-500 animate-pulse" />
                 )}
               </span>
             )}
@@ -208,7 +231,7 @@ export function HeroSection() {
             Full-Stack & Backend Software Engineer building production systems with{' '}
             <span className="text-zinc-900 dark:text-white font-semibold">Python (Django, Flask)</span>,{' '}
             <span className="text-zinc-900 dark:text-white font-semibold">PHP (Laravel)</span>, and{' '}
-            <span className="text-zinc-900 dark:text-white font-semibold">TypeScript (Next.js, React)</span>,
+            <span className="text-zinc-900 dark:text-white font-semibold">TypeScript (NestJS, React)</span>,
             backed by PostgreSQL &amp; Prisma ORM.
           </motion.p>
 
