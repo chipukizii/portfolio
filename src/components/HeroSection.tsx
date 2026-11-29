@@ -3,9 +3,9 @@ import { motion } from 'framer-motion';
 import { Github, Linkedin, Download, ArrowDown, Copy, Check, Volume2 } from 'lucide-react';
 import { SoftwareEngineeringSkeleton } from './SoftwareEngineeringSkeleton';
 
+const ROLE_TITLE = 'SOFTWARE ENGINEER';
 const BADGE_1 = 'Open to Backend & Full-Stack Roles';
 const BADGE_2 = 'Remote & Onsite';
-const ROLE_TITLE = 'SOFTWARE ENGINEER';
 
 function playKeystrokeSound(ctx: AudioContext | null, onBlocked?: () => void) {
   if (!ctx) return;
@@ -63,10 +63,10 @@ function playKeystrokeSound(ctx: AudioContext | null, onBlocked?: () => void) {
 
 export function HeroSection() {
   const [copied, setCopied] = useState(false);
+  const [roleText, setRoleText] = useState('');
   const [badge1Text, setBadge1Text] = useState('');
   const [badge2Text, setBadge2Text] = useState('');
-  const [roleText, setRoleText] = useState('');
-  const [typingStage, setTypingStage] = useState<'badge1' | 'badge2' | 'role' | 'done'>('badge1');
+  const [typingStage, setTypingStage] = useState<'role' | 'badge1' | 'badge2' | 'done'>('role');
   const [runId, setRunId] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioBlockedRef = useRef(false);
@@ -111,49 +111,41 @@ export function HeroSection() {
     };
   }, [ensureAudioContext]);
 
-  // Letter-by-letter typing effect with keyboard sound for the status badges and SOFTWARE ENGINEER label
+  // Letter-by-letter typing: SOFTWARE ENGINEER → Open to... → Remote & Onsite
   useEffect(() => {
+    setRoleText('');
     setBadge1Text('');
     setBadge2Text('');
-    setRoleText('');
-    setTypingStage('badge1');
+    setTypingStage('role');
 
-    let i1 = 0;
-    let i2 = 0;
-    let i3 = 0;
+    let i0 = 0; // SOFTWARE ENGINEER
+    let i1 = 0; // badge1
+    let i2 = 0; // badge2
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
 
-    const markBlocked = () => {
-      audioBlockedRef.current = true;
-    };
+    const markBlocked = () => { audioBlockedRef.current = true; };
 
     const typeNext = () => {
       if (cancelled) return;
 
-      if (i1 < BADGE_1.length) {
+      if (i0 < ROLE_TITLE.length) {
+        i0 += 1;
+        setRoleText(ROLE_TITLE.slice(0, i0));
+        if (ROLE_TITLE[i0 - 1] !== ' ') playKeystrokeSound(audioCtxRef.current, markBlocked);
+        timer = setTimeout(typeNext, 55);
+      } else if (i1 < BADGE_1.length) {
+        if (i1 === 0) setTypingStage('badge1');
         i1 += 1;
         setBadge1Text(BADGE_1.slice(0, i1));
-        if (BADGE_1[i1 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current, markBlocked);
-        }
+        if (BADGE_1[i1 - 1] !== ' ') playKeystrokeSound(audioCtxRef.current, markBlocked);
         timer = setTimeout(typeNext, 42);
       } else if (i2 < BADGE_2.length) {
         if (i2 === 0) setTypingStage('badge2');
         i2 += 1;
         setBadge2Text(BADGE_2.slice(0, i2));
-        if (BADGE_2[i2 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current, markBlocked);
-        }
+        if (BADGE_2[i2 - 1] !== ' ') playKeystrokeSound(audioCtxRef.current, markBlocked);
         timer = setTimeout(typeNext, 50);
-      } else if (i3 < ROLE_TITLE.length) {
-        if (i3 === 0) setTypingStage('role');
-        i3 += 1;
-        setRoleText(ROLE_TITLE.slice(0, i3));
-        if (ROLE_TITLE[i3 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current, markBlocked);
-        }
-        timer = setTimeout(typeNext, 55);
       } else {
         setTypingStage('done');
       }
@@ -197,42 +189,44 @@ export function HeroSection() {
             transition={{ duration: 0.5 }}
             onClick={handleReplayBadges}
             title="Click to replay typing animation with keyboard sound"
-            className="flex flex-col items-center lg:items-start gap-3 mb-6 cursor-pointer select-none"
+            className="flex flex-col items-center lg:items-start gap-3 mb-6 cursor-pointer select-none w-full"
           >
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 rounded-full border border-emerald-500/25 font-mono min-h-[30px]">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <span>
-                  {badge1Text}
-                  {typingStage === 'badge1' && (
-                    <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-emerald-500 animate-pulse" />
-                  )}
-                </span>
+            {/* Row 1: SOFTWARE ENGINEER label — types first */}
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-zinc-700 dark:text-zinc-200 uppercase bg-zinc-200/70 dark:bg-zinc-800/80 rounded-full border border-zinc-300/80 dark:border-zinc-700 font-mono min-h-[28px]">
+                {roleText}
+                {typingStage === 'role' && (
+                  <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-500 animate-pulse" />
+                )}
               </span>
-              {(badge2Text.length > 0 || typingStage === 'badge2') && (
-                <span className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold tracking-wider text-amber-600 dark:text-amber-500 uppercase bg-amber-500/10 rounded-full border border-amber-500/20 font-mono min-h-[30px]">
-                  {badge2Text}
-                  {typingStage === 'badge2' && (
-                    <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-amber-500 animate-pulse" />
-                  )}
-                </span>
-              )}
+              <span
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
+                title="Replay with keyboard sound"
+              >
+                <Volume2 className="w-3.5 h-3.5" />
+              </span>
             </div>
 
-            {(roleText.length > 0 || typingStage === 'role') && (
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-zinc-700 dark:text-zinc-200 uppercase bg-zinc-200/70 dark:bg-zinc-800/80 rounded-full border border-zinc-300/80 dark:border-zinc-700 font-mono min-h-[28px]">
-                  {roleText}
-                  {typingStage === 'role' && (
-                    <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-500 animate-pulse" />
-                  )}
+            {/* Row 2: status badges — appear after ENGINEER finishes */}
+            {(badge1Text.length > 0 || typingStage === 'badge1' || typingStage === 'badge2' || typingStage === 'done') && (
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 rounded-full border border-emerald-500/25 font-mono min-h-[30px]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span>
+                    {badge1Text}
+                    {typingStage === 'badge1' && (
+                      <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-emerald-500 animate-pulse" />
+                    )}
+                  </span>
                 </span>
-                <span
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
-                  title="Replay typing with keyboard sound"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                </span>
+                {(badge2Text.length > 0 || typingStage === 'badge2' || typingStage === 'done') && (
+                  <span className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold tracking-wider text-amber-600 dark:text-amber-500 uppercase bg-amber-500/10 rounded-full border border-amber-500/20 font-mono min-h-[30px]">
+                    {badge2Text}
+                    {typingStage === 'badge2' && (
+                      <span className="inline-block w-1.5 h-3.5 ml-0.5 align-middle bg-amber-500 animate-pulse" />
+                    )}
+                  </span>
+                )}
               </div>
             )}
           </motion.div>
