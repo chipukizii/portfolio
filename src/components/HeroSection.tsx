@@ -1,14 +1,19 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Github, Linkedin, Download, ArrowDown, Copy, Check } from 'lucide-react';
+import { Github, Linkedin, Download, ArrowDown, Copy, Check, Volume2 } from 'lucide-react';
 import { SoftwareEngineeringSkeleton } from './SoftwareEngineeringSkeleton';
 
 const BADGE_1 = 'Open to Backend & Full-Stack Roles';
 const BADGE_2 = 'Remote & Onsite';
 const ROLE_TITLE = 'SOFTWARE ENGINEER';
 
-function playKeystrokeSound(ctx: AudioContext | null) {
-  if (!ctx || ctx.state !== 'running') return;
+function playKeystrokeSound(ctx: AudioContext | null, onBlocked?: () => void) {
+  if (!ctx) return;
+  if (ctx.state !== 'running') {
+    onBlocked?.();
+    ctx.resume().catch(() => {});
+    return;
+  }
   try {
     const now = ctx.currentTime;
 
@@ -64,8 +69,9 @@ export function HeroSection() {
   const [typingStage, setTypingStage] = useState<'badge1' | 'badge2' | 'role' | 'done'>('badge1');
   const [runId, setRunId] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const audioBlockedRef = useRef(false);
 
-  const ensureAudioContext = useCallback(() => {
+  const ensureAudioContext = useCallback(async () => {
     if (typeof window === 'undefined') return null;
     if (!audioCtxRef.current) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -74,16 +80,24 @@ export function HeroSection() {
       }
     }
     if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume().catch(() => {});
+      try {
+        await audioCtxRef.current.resume();
+      } catch {
+        // Ignore if browser still blocks until gesture
+      }
     }
     return audioCtxRef.current;
   }, []);
 
-  // Unlock Web Audio on first user interaction if browser suspended autoplay
+  // Unlock Web Audio on first user interaction; if initial load was muted by browser autoplay, replay once with sound
   useEffect(() => {
     ensureAudioContext();
-    const unlock = () => {
-      ensureAudioContext();
+    const unlock = async () => {
+      const ctx = await ensureAudioContext();
+      if (ctx && ctx.state === 'running' && audioBlockedRef.current && window.scrollY < 350) {
+        audioBlockedRef.current = false;
+        setRunId((n) => n + 1);
+      }
     };
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
@@ -110,6 +124,10 @@ export function HeroSection() {
     let timer: ReturnType<typeof setTimeout>;
     let cancelled = false;
 
+    const markBlocked = () => {
+      audioBlockedRef.current = true;
+    };
+
     const typeNext = () => {
       if (cancelled) return;
 
@@ -117,7 +135,7 @@ export function HeroSection() {
         i1 += 1;
         setBadge1Text(BADGE_1.slice(0, i1));
         if (BADGE_1[i1 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current);
+          playKeystrokeSound(audioCtxRef.current, markBlocked);
         }
         timer = setTimeout(typeNext, 42);
       } else if (i2 < BADGE_2.length) {
@@ -125,7 +143,7 @@ export function HeroSection() {
         i2 += 1;
         setBadge2Text(BADGE_2.slice(0, i2));
         if (BADGE_2[i2 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current);
+          playKeystrokeSound(audioCtxRef.current, markBlocked);
         }
         timer = setTimeout(typeNext, 50);
       } else if (i3 < ROLE_TITLE.length) {
@@ -133,7 +151,7 @@ export function HeroSection() {
         i3 += 1;
         setRoleText(ROLE_TITLE.slice(0, i3));
         if (ROLE_TITLE[i3 - 1] !== ' ') {
-          playKeystrokeSound(audioCtxRef.current);
+          playKeystrokeSound(audioCtxRef.current, markBlocked);
         }
         timer = setTimeout(typeNext, 55);
       } else {
@@ -149,8 +167,9 @@ export function HeroSection() {
     };
   }, [runId]);
 
-  const handleReplayBadges = () => {
-    ensureAudioContext();
+  const handleReplayBadges = async () => {
+    audioBlockedRef.current = false;
+    await ensureAudioContext();
     setRunId((n) => n + 1);
   };
 
@@ -201,12 +220,20 @@ export function HeroSection() {
             </div>
 
             {(roleText.length > 0 || typingStage === 'role') && (
-              <span className="inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-zinc-700 dark:text-zinc-200 uppercase bg-zinc-200/70 dark:bg-zinc-800/80 rounded-full border border-zinc-300/80 dark:border-zinc-700 font-mono min-h-[28px]">
-                {roleText}
-                {typingStage === 'role' && (
-                  <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-500 animate-pulse" />
-                )}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-zinc-700 dark:text-zinc-200 uppercase bg-zinc-200/70 dark:bg-zinc-800/80 rounded-full border border-zinc-300/80 dark:border-zinc-700 font-mono min-h-[28px]">
+                  {roleText}
+                  {typingStage === 'role' && (
+                    <span className="inline-block w-1.5 h-3.5 ml-1 align-middle bg-amber-500 animate-pulse" />
+                  )}
+                </span>
+                <span
+                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors"
+                  title="Replay typing with keyboard sound"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                </span>
+              </div>
             )}
           </motion.div>
 
