@@ -111,7 +111,7 @@ export function AboutSection() {
               I'm a <strong className="text-zinc-900 dark:text-white">full-stack software engineer</strong> with
               3+ years building scalable web applications, APIs, and backend systems. My stack spans{' '}
               <span className="text-amber-500 font-medium">Python (Django, Flask)</span>,{' '}
-              <span className="text-amber-500 font-medium">PHP / Laravel</span>, and{' '}
+            and{' '}
               <span className="text-amber-500 font-medium">React &amp; NestJS with TypeScript</span> — from
               architecture to deployed product.
             </p>
