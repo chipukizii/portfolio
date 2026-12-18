@@ -250,8 +250,7 @@ export function HeroSection() {
             className="text-base md:text-lg text-zinc-700 dark:text-zinc-300 max-w-xl mb-8 leading-relaxed font-sans font-medium"
           >
             Full-Stack & Backend Software Engineer building production systems with{' '}
-            <span className="text-zinc-900 dark:text-white font-semibold">Python (Django, Flask)</span>,{' '}
-            <span className="text-zinc-900 dark:text-white font-semibold">PHP (Laravel)</span>, and{' '}
+            <span className="text-zinc-900 dark:text-white font-semibold">Python (Django, Flask)</span> and{' '}
             <span className="text-zinc-900 dark:text-white font-semibold">TypeScript (NestJS, React)</span>,
             backed by PostgreSQL &amp; Prisma ORM.
           </motion.p>

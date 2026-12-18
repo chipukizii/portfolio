@@ -46,7 +46,7 @@ const features = [
     icon: <Code2 className="w-6 h-6 text-amber-500" />,
     title: 'Full-Stack Engineering',
     description:
-      'End-to-end development across Python (Django, Flask), PHP / Laravel, NestJS, React, and TypeScript — from API to polished UI.',
+      'End-to-end development across Python (Django, Flask), NestJS, React, and TypeScript — from API to polished UI.',
   },
   {
     icon: <Database className="w-6 h-6 text-amber-500" />,
